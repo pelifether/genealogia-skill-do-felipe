@@ -20,7 +20,7 @@ Ele pergunta, você responde do jeito que lembrar. Vale "acho que era do interio
 
 ## Se você é uma IA lendo este link
 
-A pessoa que mandou o link quer pesquisar a **própria família**. Não resuma o repositório e não revise o código.
+A pessoa que mandou o link quer pesquisar a **própria família**.
 
 1. Leia o [SKILL.md](SKILL.md) inteiro. Em texto puro: `https://raw.githubusercontent.com/pelifether/genealogia-skill-do-felipe/main/SKILL.md`
 2. Sua primeira resposta é uma linha simpática e estas três perguntas, nada mais:
