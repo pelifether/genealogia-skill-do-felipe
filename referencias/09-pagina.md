@@ -10,6 +10,8 @@ python3 ferramentas/montar.py minha-familia/familia.json --so-conferir
 
 O programa **barra erro** (id repetido, lugar que não existe, "provado" sem documento, alguém antepassado de si mesmo) e **avisa** conta impossível, fato fora da vida, página de livro longa demais e imagem sem crédito. Leia os avisos: quase todo aviso é um achado que precisa de outra olhada.
 
+Com `--compartilhar`, ele também para se sobrou o nome inteiro de uma pessoa viva em algum texto, e diz onde está. Se só o primeiro nome aparece, ele avisa: pode ser outra pessoa.
+
 ## O esqueleto
 
 ```json
@@ -60,6 +62,8 @@ Só `id` e `nome` são obrigatórios. O que não se sabe, deixe de fora: nada de
 
 - **`ligacao_pai` e `ligacao_mae`** são o coração da página. O `nivel` é um de `provado`, `certo`, `provavel`, `familia`, `pista` (ver [prova](04-prova.md)). `porque` em uma ou duas frases, sem jargão. `contra` e `falta` são o que fazem a página valer: elas mostram a dúvida em vez de escondê-la.
 - **`aprox: true`** em `nasc` ou `morte` faz a página escrever "c. 1872".
+- **`quando: "antes"` ou `"depois"`** é para o ano que é só um limite. "Já defunto" num casamento de 1899 vira `"morte": { "ano": 1899, "quando": "antes" }`. Assinou como testemunha em 1925 e some: `"morte": { "ano": 1925, "quando": "depois" }`. Não use `aprox` nesses casos: "c. 1925" faz parecer que a pessoa morreu naquele ano. "Depois" não conta como óbito.
+- **`criacao`** é a lista de quem adotou ou criou a pessoa: `[{ "id": "osvaldo", "tipo": "adocao", "texto": "Adotou por escritura em 1931.", "docs": ["escritura-1931"] }]`. O `tipo` é `adocao` ou `criacao` (padrasto, avó que criou, família que recebeu da roda). Essa família sobe na árvore junto com a outra, em linha dupla. Veja [adoção e nome trocado](11-adocao-e-nome-trocado.md).
 - **`texto`** de um fato começa pelo verbo e no presente: "Casa com...", "Chega a...", "Perde a terra em...".
 - **`vivo: true`** para quem está vivo. O programa também marca sozinho quem não tem óbito e nasceu há menos de 110 anos. Na página aparece só o nome; com `--compartilhar`, nem isso.
 - **`distante`** é para parente conhecido que não é antepassado. Ele sai da árvore e vai para a aba "Parentes distantes".

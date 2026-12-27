@@ -5,20 +5,21 @@ Você abre um papel procurando uma pessoa e outra da família está ali, de
 testemunha, vizinha ou madrinha. Este script passa o texto pela lista inteira,
 com as grafias e abreviações antigas, e avisa.
 
-  montar   cria ou completa a lista com os dados da árvore em HTML
+  montar   cria ou completa a lista com o familia.json
   anotar   põe uma pessoa, ou uma forma nova do nome, na lista
   texto    diz quem da lista aparece em um texto, livro ou pasta
   quem     diz quem pode ser um nome que você achou
   formas   mostra como procurar cada pessoa: grafias, abreviações e curinga
 
 Uso:
-  python3 nomes.py montar minha-familia/arvore/dados
+  python3 nomes.py montar minha-familia/familia.json
   python3 nomes.py anotar "Olívia Imbuia" --forma "Olívia Embuia"
   python3 nomes.py texto papel.txt --procurava "Gaspar Jatobá"
   python3 nomes.py quem "Ant.º Embuia" --ano 1890
   python3 nomes.py formas "Firmina Bem-te-vi"
 
-A lista fica em minha-familia/nomes.csv e abre no Excel. Gente viva não entra.
+A lista fica em minha-familia/nomes.csv, ao lado do familia.json, e abre no Excel.
+Nos outros comandos, diga onde ela está com --lista. Gente viva não entra.
 O que o script acha é pista: abra a imagem antes de dizer que é a pessoa.
 """
 import argparse
@@ -35,6 +36,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from buscar_texto import paginas  # noqa: E402
 from grafias import curingas, expressao, variantes  # noqa: E402
+from montar import pode_estar_vivo  # noqa: E402
 
 LISTA = Path(__file__).resolve().parent.parent / "minha-familia" / "nomes.csv"
 COLUNAS = ["nome", "outras_formas", "sexo", "nasceu", "morreu", "lugares", "pais", "conjuge", "ramo", "quem_e", "tipo", "onde"]
@@ -340,6 +342,34 @@ def uma_pessoa(nome):
     return nome.count(",") < 2 and not re.search(r"\se\s+[A-ZÀ-Ý]", nome) and bool(palavras(nome))
 
 
+def do_json(arquivo):
+    """Lê o familia.json da página. Devolve (linhas, vivos, juntos), como da_arvore."""
+    d = json.loads(Path(arquivo).read_text("utf-8"))
+    gente = {p["id"]: p for p in d.get("pessoas", [])}
+    lugares = {x["id"]: x["nome"] for x in d.get("lugares", [])}
+    vivos = {i for i, p in gente.items() if pode_estar_vivo(p)}
+    linhas = []
+
+    def nomes(ids):  # o nome de quem está vivo não entra nem de lado
+        return "|".join(gente[i]["nome"] for i in ids if i in gente and i not in vivos)
+
+    def quando(e):
+        return " ".join(str(x) for x in (e.get("quando"), e.get("ano")) if x)
+
+    for i, p in gente.items():
+        if i in vivos:
+            continue
+        eventos = [p.get("nasc") or {}, p.get("morte") or {}, *(p.get("fatos") or [])]
+        linhas.append(linha(
+            p["nome"], outras_formas="|".join(p.get("outros_nomes") or []), sexo=p.get("sexo"),
+            nasceu=quando(eventos[0]), morreu=quando(eventos[1]),
+            lugares="|".join(sorted({lugares[e["lugar"]] for e in eventos if e.get("lugar") in lugares})),
+            pais=nomes([p.get("pai"), p.get("mae")]), conjuge=nomes(p.get("conjuges") or []),
+            quem_e="parente" if p.get("distante") else "", onde=f"familia.json, {i}"))
+    linhas += [linha(x["nome"], tipo="não é", quem_e=x.get("motivo")) for x in d.get("descartados") or []]
+    return [x for x in linhas if uma_pessoa(x["nome"])], len(vivos), [x["nome"] for x in linhas if not uma_pessoa(x["nome"])]
+
+
 def da_arvore(pasta):
     """Lê pessoas.json, documentos.json, lugares.json e familia.json. Devolve (linhas, vivos, juntos)."""
     def abre(nome, vazio):
@@ -629,7 +659,7 @@ def procurar(paginas_do_texto, pessoas, ano=None):
 
 def abrir_lista(args):
     if not Path(args.lista).exists():
-        sys.exit(f"Ainda não há lista em {args.lista}. Copie modelos/nomes.csv para lá, ou use: nomes.py montar PASTA-DOS-DADOS")
+        sys.exit(f"Ainda não há lista em {args.lista}. Crie com: nomes.py montar minha-familia/familia.json")
     return ler(args.lista)
 
 
@@ -638,10 +668,14 @@ def achar(linhas, nome):
 
 
 def cmd_montar(args):
-    if not (Path(args.dados) / "pessoas.json").exists():
-        sys.exit(f"Não achei pessoas.json em {args.dados}")
+    dados = Path(args.dados)
+    um_arquivo = dados.is_file()
+    if not um_arquivo and not (dados / "pessoas.json").exists():
+        sys.exit(f"Não achei {args.dados}. Diga onde está o familia.json")
+    if args.lista == str(LISTA) and um_arquivo:  # nunca dentro da skill
+        args.lista = str(dados.parent / "nomes.csv")
     lista = ler(args.lista) if Path(args.lista).exists() else []
-    novas, vivos, juntos = da_arvore(args.dados)
+    novas, vivos, juntos = do_json(dados) if um_arquivo else da_arvore(dados)
     entrou = mudou = 0
     for nova in novas:
         igual = next((x for x in lista if mesma(x, nova)), None)
@@ -761,7 +795,7 @@ def cmd_texto(args):
         vistos += 1
         print(f"\n=== {arquivo}: {len(folhas)} {'linha' if tabela else 'página'}(s), {letras} letras" + (f", ano {ano}" if ano else ""))
         if len(folhas) > 1 and not tabela and letras < 50 * len(folhas):
-            print("  AVISO: quase sem texto. É foto? Rode pdf_texto.py com --ocr. Zero aqui não diz nada.")
+            print("  AVISO: quase sem texto. É foto? Leia as páginas como imagem. Zero aqui não diz nada.")
         if args.procurava:
             print("\nQUEM VOCÊ PROCURAVA")
             if not grupos["alvo"]:
@@ -872,13 +906,15 @@ def cmd_formas(args):
 
 
 def main():
+    for s in (sys.stdout, sys.stderr):  # o terminal do Windows não aceita toda letra
+        s.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     comum = argparse.ArgumentParser(add_help=False)
     comum.add_argument("--lista", default=str(LISTA), help="a lista (padrão: minha-familia/nomes.csv)")
     sub = ap.add_subparsers(dest="comando", required=True)
 
     s = sub.add_parser("montar", parents=[comum], help="cria ou completa a lista com os dados da árvore")
-    s.add_argument("dados", help="pasta com pessoas.json")
+    s.add_argument("dados", help="o familia.json (ou a pasta do Genealogia Brasil, com pessoas.json)")
     s.set_defaults(func=cmd_montar)
 
     s = sub.add_parser("anotar", parents=[comum], help="põe uma pessoa ou uma forma nova na lista")

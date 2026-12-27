@@ -8,9 +8,11 @@ paper-trail, de Nacho Iacovino (MIT).
   python3 ferramentas/diario.py busca "Ouro Preto" batismos 1880-1890 \
       --leu "índice, letra P" --quem "Manuel Pitomba" --achou nada \
       --controle "Rita Sapucaieira, que eu sabia que estava ali"
-  python3 ferramentas/diario.py pagina "Batismos, livro 4" 34 "Batismo de Rita, filha de ..."
+  python3 ferramentas/diario.py pagina "Batismos, livro 4" 34 "Batismo de Rita, filha de ..." \
+      --link https://...
 
-Grava em minha-familia/diario/, a partir da pasta em que você está. "Nada" só é
+Grava em minha-familia/diario/, a partir da pasta em que você está. A família
+fica em outro lugar? Diga antes do comando: diario.py --pasta CAMINHO/minha-familia ja "Ouro Preto" "Nada" só é
 aceito com --controle: um nome que você sabe que está naquela fonte e que
 apareceu do mesmo jeito de buscar. Se nem ele aparece, a busca é que não presta.
 """
@@ -43,7 +45,11 @@ def cobre(anos, ano):
 
 
 def main(argv=None):
+    global PASTA
+    for s in (sys.stdout, sys.stderr):  # o terminal do Windows não aceita toda letra
+        s.reconfigure(encoding="utf-8")
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--pasta", help="a pasta minha-familia, se não estiver aqui")
     s = p.add_subparsers(dest="o", required=True)
     a = s.add_parser("busca", help="anota uma busca que terminou")
     a.add_argument("lugar")
@@ -57,10 +63,15 @@ def main(argv=None):
     a.add_argument("livro")
     a.add_argument("numero")
     a.add_argument("texto")
+    a.add_argument("--link", help="o endereço da página, para abrir de novo")
     a = s.add_parser("ja", help="o que já foi procurado e lido")
     a.add_argument("lugar")
     a.add_argument("ano", nargs="?", type=int)
     o = p.parse_args(argv)
+    if o.pasta:
+        if not Path(o.pasta).is_dir():
+            sys.exit(f"Não achei a pasta {o.pasta}")
+        PASTA = Path(o.pasta) / "diario"
     if o.o == "busca":
         if o.achou.strip().lower() in ZERO and not (o.controle or "").strip():
             sys.exit('"Nada" precisa de --controle: um nome que está nessa fonte e que a mesma busca achou.\n'
@@ -69,7 +80,7 @@ def main(argv=None):
     elif o.o == "pagina":
         if not o.texto.strip():
             sys.exit("Diga o que a página traz, mesmo que não sirva para nada.")
-        grava("paginas", {"livro": o.livro, "numero": o.numero, "texto": o.texto})
+        grava("paginas", {"livro": o.livro, "numero": o.numero, "texto": o.texto, "link": o.link})
     else:
         q = o.lugar.lower()
         b = [x for x in linhas("buscas") if q in x["lugar"].lower() and (not o.ano or cobre(x["anos"], o.ano))]
@@ -79,7 +90,7 @@ def main(argv=None):
             print(f"- {x['dia']} {x['lugar']}, {x['tipo']} {x['anos']}, {x['quem']}: {x['achou']}"
                   f" (leu: {x['leu']}; controle: {x['controle'] or 'sem'})")
         for x in g:
-            print(f"- {x['dia']} {x['livro']}, p. {x['numero']}: {x['texto']}")
+            print(f"- {x['dia']} {x['livro']}, p. {x['numero']}: {x['texto']}" + (f" ({x['link']})" if x.get("link") else ""))
 
 
 if __name__ == "__main__":

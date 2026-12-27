@@ -21,6 +21,8 @@ O registro civil passou a valer em todo o país em **1º de janeiro de 1889**. A
 - **Quem pede e paga é a pessoa.** Você deixa o texto pronto. O preço muda por estado.
 - **Edital de casamento**: quem ia casar tinha o nome publicado, com idade, profissão, bairro e os pais dos dois. Salva muita pesquisa do século 20, quando o livro ainda está fechado. Ele anuncia, não prova que casou.
 
+**Retificação e cidadania.** Quem vai pedir cidadania muitas vezes precisa antes corrigir nome e data nos registros, na Justiça ([Lei 6.015, art. 109](https://www.planalto.gov.br/ccivil_03/leis/l6015compilada.htm)). O pedido vai com documentos, então o processo costuma juntar as certidões de várias gerações, às vezes com a do país de origem. Procure o nome do **antepassado** no diário da justiça e pergunte aos primos: quem fez o pedido tem a cópia. A sentença mostra o que o juiz aceitou. Para dar **provado**, leia a certidão que está dentro.
+
 A matrícula de 32 números da certidão nova é o endereço do registro: 1 a 6 cartório, 7 e 8 acervo, 9 e 10 o código 55 do registro civil, 11 a 14 ano, 15 tipo (1 nascimento, 2 casamento, 4 óbito), 16 a 20 livro, 21 a 23 folha, 24 a 30 termo, 31 e 32 dígito. Matrícula de pessoa viva é dado pessoal: não ponha em lugar público.
 
 ## Inventários, testamentos e escrituras

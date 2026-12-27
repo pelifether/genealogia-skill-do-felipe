@@ -21,11 +21,38 @@ AQUI = Path(__file__).resolve().parent.parent
 NIVEIS = ("provado", "certo", "provavel", "familia", "pista")
 HOJE = datetime.date.today().year
 VIVO = 110
+INF = float("inf")
+QUANDO = ("antes", "depois")
+CRIACAO = ("adocao", "criacao")
 TIPOS = {".jpg": "jpeg", ".jpeg": "jpeg", ".png": "png", ".webp": "webp", ".gif": "gif"}
 
 
 def ano(p, campo):
     return (p.get(campo) or {}).get("ano")
+
+
+def faixa(p, campo):
+    """(primeiro, último) ano possível. "antes" e "depois" deixam um lado aberto."""
+    e = p.get(campo) or {}
+    a = e.get("ano")
+    if not isinstance(a, int):
+        return -INF, INF
+    return (-INF if e.get("quando") == "antes" else a), (INF if e.get("quando") == "depois" else a)
+
+
+def tem_obito(p):
+    """"Depois de 1925" só diz que a pessoa ainda vivia em 1925. Não é óbito."""
+    m = p.get("morte") or {}
+    return bool(m) and m.get("quando") != "depois"
+
+
+def pode_estar_vivo(p):
+    if p.get("vivo") or tem_obito(p):
+        return bool(p.get("vivo"))
+    limite, visto = HOJE - VIVO, ano(p, "morte")
+    if isinstance(ano(p, "nasc"), int):
+        return faixa(p, "nasc")[1] > limite
+    return isinstance(visto, int) and visto > limite
 
 
 def conferir(d):
@@ -54,11 +81,16 @@ def conferir(d):
                 erros.append(f"{n}: o ano {a!r} precisa ser número inteiro")
                 break
         else:
-            if nasc and morte and not 0 <= morte - nasc <= VIVO:
+            for c in ("nasc", "morte"):
+                e = p.get(c) or {}
+                if e.get("quando") and (e["quando"] not in QUANDO or not e.get("ano")):
+                    erros.append(f"{n}, {c}: 'quando' é \"antes\" ou \"depois\", junto com o ano")
+            (n0, n1), (m0, m1) = faixa(p, "nasc"), faixa(p, "morte")
+            if m1 < n0 or m0 - n1 > VIVO:
                 avisos.append(f"{n}: nasceu em {nasc} e morreu em {morte}")
             for f in p.get("fatos", []):
                 a = f.get("ano")
-                if a and ((nasc and a < nasc) or (morte and a > morte + 1)):
+                if a and (a < n0 or a > m1 + 1):
                     avisos.append(f"{n}: fato de {a} fora da vida ({f.get('texto', '')[:50]})")
         for alvo in [p.get("nasc") or {}, p.get("morte") or {}, *p.get("fatos", [])]:
             if alvo.get("lugar") and alvo["lugar"] not in lugares:
@@ -86,14 +118,25 @@ def conferir(d):
                 avisos.append(f"{n}, {q}: diga em 'falta' que papel resolveria a dúvida")
             gn = ano(g, "nasc")
             if isinstance(nasc, int) and isinstance(gn, int):
-                i = nasc - gn
-                if i < 12 or i > (55 if q == "mae" else 80):
-                    avisos.append(f"{n}: {q} ({g['nome']}) teria {i} anos no nascimento")
+                (n0, n1), (g0, g1) = faixa(p, "nasc"), faixa(g, "nasc")
+                if n1 - g0 < 12 or n0 - g1 > (55 if q == "mae" else 80):
+                    avisos.append(f"{n}: {q} ({g['nome']}) teria {nasc - gn} anos no nascimento")
             gm = ano(g, "morte")
-            if isinstance(nasc, int) and isinstance(gm, int) and nasc > gm + (1 if q == "pai" else 0):
+            if isinstance(nasc, int) and isinstance(gm, int) and faixa(p, "nasc")[0] > faixa(g, "morte")[1] + (1 if q == "pai" else 0):
                 avisos.append(f"{n}: nasceu em {nasc}, depois da morte de {g['nome']} ({gm})")
+        for c in p.get("criacao", []):
+            if c.get("id") not in por:
+                erros.append(f"{n}: quem criou desconhecido '{c.get('id')}'")
+            elif c["id"] in (p.get("pai"), p.get("mae")):
+                erros.append(f"{n}: {por[c['id']]['nome']} está em 'criacao' e também como pai ou mãe. Escolha um")
+            if c.get("tipo") not in CRIACAO:
+                erros.append(f"{n}: em 'criacao', diga o tipo ({', '.join(CRIACAO)})")
+            for x in c.get("docs", []):
+                if x not in docs:
+                    erros.append(f"{n}, criacao: documento desconhecido '{x}'")
+    sobe = {p.get("id"): [p.get("pai"), p.get("mae"), *(c.get("id") for c in p.get("criacao", []))] for p in pessoas}
     for p in pessoas:  # ninguém pode ser antepassado de si mesmo
-        fila, visto = [p.get("pai"), p.get("mae")], set()
+        fila, visto = list(sobe[p.get("id")]), set()
         while fila:
             x = fila.pop()
             if x == p.get("id"):
@@ -101,7 +144,7 @@ def conferir(d):
                 break
             if x and x not in visto and x in por:
                 visto.add(x)
-                fila += [por[x].get("pai"), por[x].get("mae")]
+                fila += sobe[x]
     for i, c in enumerate(d.get("livro", []), 1):
         t = sum(len(x.split()) for x in c.get("texto", []))
         if t > 170:
@@ -117,19 +160,40 @@ def conferir(d):
     return erros, avisos
 
 
+def onde_aparece(d, nome):
+    """Onde um nome inteiro ainda está escrito: ["documento 'x', transcricao", ...]."""
+    acha, lugares = re.compile(r"(?<!\w)" + re.escape(nome) + r"(?!\w)"), []
+    def anda(o, caminho):
+        if isinstance(o, dict):
+            for k, v in o.items():
+                anda(v, f"{caminho}, {k}")
+        elif isinstance(o, list):
+            for v in o:
+                anda(v, caminho)
+        elif isinstance(o, str) and acha.search(o) and caminho not in lugares:
+            lugares.append(caminho)
+    for parte, um in (("pessoas", "pessoa"), ("documentos", "documento"), ("lugares", "lugar"),
+                      ("livro", "livro, página"), ("descartados", "descartado")):
+        for i, x in enumerate(d.get(parte, []), 1):
+            anda(x, f"{um} '{x.get('id') or i}'")
+    anda({k: d.get(k) for k in ("titulo", "capa")}, "começo do arquivo")
+    return lugares
+
+
 def proteger(d, compartilhar):
     """Tira tudo de quem está vivo. Sem óbito e com menos de 110 anos conta como vivo."""
     avisos, nomes, retirados = [], [], set()
     for p in d["pessoas"]:
-        n = ano(p, "nasc")
-        if not p.get("vivo") and not p.get("morte") and n and n > HOJE - VIVO:
+        if not p.get("vivo") and pode_estar_vivo(p):
             p["vivo"] = True
             avisos.append(f"{p['nome']}: sem óbito e nasceu há menos de {VIVO} anos. Tratei como pessoa viva")
         if not p.get("vivo"):
             continue
         nomes.append(p["nome"])
-        for x in [k for k in p if k not in ("id", "nome", "sexo", "vivo", "pai", "mae", "ligacao_pai", "ligacao_mae", "conjuges")]:
+        for x in [k for k in p if k not in ("id", "nome", "sexo", "vivo", "pai", "mae", "ligacao_pai", "ligacao_mae", "conjuges", "criacao")]:
             del p[x]
+        if p.get("criacao"):
+            p["criacao"] = [{k: c[k] for k in ("id", "tipo") if k in c} for c in p["criacao"]]
         for q in ("ligacao_pai", "ligacao_mae"):
             if q in p:
                 p[q] = {"nivel": p[q].get("nivel", "certo")}
@@ -156,10 +220,14 @@ def proteger(d, compartilhar):
                 for v in o:
                     limpa(v)
         limpa(d)
-        texto = json.dumps(d, ensure_ascii=False)
-        sobrou = sorted({n for n in nomes if n in texto})
-        if sobrou:
-            sys.exit("Não montei: ainda há nome de pessoa viva nos textos: " + ", ".join(sobrou))
+        sobrou = [(n, onde_aparece(d, n)) for n in sorted(set(nomes))]
+        if any(o for _, o in sobrou):
+            sys.exit("Não montei: ainda há nome de pessoa viva nos textos. Troque por \"a neta\", \"um filho\"...\n"
+                     + "\n".join(f"  {n}: {'; '.join(o)}" for n, o in sobrou if o))
+        for n in sorted({n.split()[0] for n in nomes}):  # só o primeiro nome pode ser de outra pessoa: avisa
+            o = onde_aparece(d, n)
+            if o:
+                avisos.append(f"confira se este '{n}' é a pessoa viva: {'; '.join(o)}")
     return avisos
 
 
@@ -199,6 +267,8 @@ def montar(d):
 
 
 def main():
+    for s in (sys.stdout, sys.stderr):  # no Windows, "Łucja" derrubava o programa na hora de escrever
+        s.reconfigure(encoding="utf-8")
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument("json")
     a.add_argument("saida", nargs="?", default="arvore.html")

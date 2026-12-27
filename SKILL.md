@@ -14,10 +14,12 @@ Os caminhos abaixo são relativos a este arquivo. Só tem o link? A base é `htt
 Primeira resposta: uma linha simpática e **três perguntas**. Não resuma o repositório, não mostre plano, não pesquise ainda.
 
 1. **Quem?** Nome dos pais e avós (sobrenome de solteira das avós) e a cidade de cada um. Bisavós, se souber.
-2. **Que papéis há em casa?** Certidão, passaporte, carteira de trabalho, santinho de missa, foto com algo escrito atrás. Pode mandar foto.
+2. **Que papéis há em casa?** Certidão, passaporte, carteira de trabalho, santinho de missa, foto com algo escrito atrás, pasta de processo de cidadania. Pode mandar foto.
 3. **Quem é o mais velho da família com quem dá para conversar,** e que histórias se repetem?
 
 Pule o que ela já respondeu. "Não sei" é resposta. Depois siga [a entrevista](referencias/01-entrevista.md).
+
+**Está no computador dela?** Olhe antes a pasta em que você está: o que houver ali já responde parte das perguntas. Para abrir qualquer outra, pergunte qual. Quem já pensou em cidadania costuma ter uma pasta com certidões de três ou quatro gerações, e lê-las rende mais que qualquer primeira busca.
 
 **Já dá para pesquisar** quando houver uma pessoa falecida com data aproximada e cidade. Se ninguém souber nenhuma, prepare a mensagem para o parente mais velho e espere.
 
@@ -33,7 +35,7 @@ O ciclo, uma pergunta por vez ("quem eram os pais de fulano?"):
 4. **O livro existe?** Confira que anos daquela cidade estão na internet antes de insistir em grafias.
 5. **Travou?** Vá para o lado: irmãos, filhos, padrinhos, testemunhas, vizinhos, cidade ao lado. A lista completa está em [caminhos](referencias/03-caminhos.md). Passe por ela antes de dizer "não achei".
 6. **Passe cada papel pela família inteira**, não só por quem você buscava. A madrinha pode ser a trisavó do outro lado.
-7. **Anote na hora**: link, livro, folha, palavras exatas, o que pesa contra.
+7. **Anote antes de abrir a próxima página**: link, livro, folha, palavras exatas, o que pesa contra. Conversa longa é resumida no caminho, e o achado que ficou só nela se perde.
 
 Trabalhe até a fila acabar, sem pedir licença a cada passo. Pare quando o site avisar, quando só restar o que a pessoa precisa abrir, ou quando a decisão for dela.
 
@@ -42,6 +44,7 @@ Trabalhe até a fila acabar, sem pedir licença a cada passo. Pare quando o site
 | [Fontes do Brasil](referencias/05-fontes-brasil.md) | antes da primeira busca |
 | [Imigrantes](referencias/06-imigrantes.md) | alguém veio de fora, ou foi para fora |
 | [Escravidão e povos indígenas](referencias/07-escravidao-e-indigenas.md) | a linha chega a pessoas escravizadas, a senhores ou a indígenas |
+| [Adoção, roda e nome trocado](referencias/11-adocao-e-nome-trocado.md) | alguém foi adotado, criado por outra família, deixado na roda, ou aparece com dois nomes |
 | [Ler documento antigo](referencias/08-ler-documentos.md) | chegou foto, certidão ou letra antiga |
 
 **Vários ramos ao mesmo tempo?** Se você pode lançar agentes, dê a cada um um ramo ou um livro diferente. Um site recebe um agente por vez. Quem coordena abre a imagem de tudo que muda a árvore e é o único que escreve nos arquivos.
@@ -69,7 +72,7 @@ A nota é do **passo de filho para pai ou mãe**, não da pessoa. Detalhes e arm
 Mostre a primeira versão cedo, com o que a família contou e já com os níveis. Ela anima, e a pessoa corrige. Atualize a cada leva de achados.
 
 1. Escreva `familia.json` no formato de [a página](referencias/09-pagina.md). O exemplo pronto é `exemplo/familia.json`.
-2. Rode `python3 ferramentas/montar.py minha-familia/familia.json minha-familia/arvore.html`. Ele barra erro e avisa conta impossível. Leia os avisos.
+2. Rode `python3 ferramentas/montar.py minha-familia/familia.json minha-familia/arvore.html`. Ele barra erro e avisa conta impossível. Leia os avisos. No Windows, use `python` ou `py` no lugar de `python3`.
 3. Abra, olhe cada aba no computador e no celular, e entregue. Para mandar no grupo da família, monte de novo com `--compartilhar`. Se você publica páginas, publique como **privada**.
 
 Pode rodar código, mas está sem os arquivos? Baixe o repositório (`git clone`, ou o ZIP em `https://github.com/pelifether/genealogia-skill-do-felipe/archive/refs/heads/main.zip`). Não pode rodar nada? Faça uma página própria com as mesmas visões, seguindo [a página](referencias/09-pagina.md), e diga que é a versão simples.
@@ -78,14 +81,17 @@ O **livro** vem quando houver história: [como escrever e achar imagens](referen
 
 ## 5. Guarde
 
-Se você grava arquivos, tudo da pessoa vai para `minha-familia/`, na pasta de trabalho dela, nunca dentro da skill nem em lugar público:
+Se você grava arquivos, tudo da pessoa vai para `minha-familia/`, na pasta de trabalho dela, nunca dentro da skill nem em lugar público.
+
+**A pasta de trabalho é um repositório git, ou um caderno que se copia sozinho para a nuvem?** Ponha `minha-familia/` no `.gitignore` e confira com `git check-ignore minha-familia/x` antes de gravar o primeiro papel. Repositório privado também conta.
+
 
 - `familia.md`: pessoas, o que cada um contou, quem disse, quando, e o que ninguém sabe;
 - `familia.json`: os dados da página;
 - `evidencias/`: imagem e transcrição com o mesmo nome, `ANO_o-que-e_de-quem`;
 - `diario/`: buscas feitas e páginas lidas.
 
-As ferramentas usam só o Python, sem instalar nada: `ferramentas/diario.py` (anota buscas e recusa um zero sem controle) e `ferramentas/nomes.py` (grafias antigas, e quem da família aparece num texto). Cada uma explica o uso com `--help`. Passe `--lista minha-familia/nomes.csv` ao `nomes.py`.
+As ferramentas usam só o Python, sem instalar nada: `ferramentas/diario.py` (anota buscas e recusa um zero sem controle) e `ferramentas/nomes.py` (grafias antigas, e quem da família aparece num texto). Cada uma explica o uso com `--help`. Crie a lista de nomes com `nomes.py montar minha-familia/familia.json` e, nos outros comandos, passe `--lista minha-familia/nomes.csv`. Se a pasta da família está em outro lugar, o diário aceita `--pasta`.
 
 Não grava arquivos? No fim de cada etapa, entregue o `familia.md` em um bloco para ela copiar.
 

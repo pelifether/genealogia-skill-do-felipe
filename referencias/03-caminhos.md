@@ -107,4 +107,11 @@ Pegue um ramo parado e passe por cada linha. Marque **feito**, **falhou** (erro 
 74. Encher de fontes a ficha de quem já está na árvore. Ficha forte segura o ramo.
 75. Escrever o que não deu certo, para ninguém repetir.
 
+## K. Índice, processo e nome trocado
+
+76. Primo que pediu cidadania: a família dele já juntou os papéis dos mesmos antepassados. Pergunte antes de pagar certidão.
+77. Ação de retificação de registro: a sentença diz o nome certo de cada um, e o processo guarda as certidões. Veja em [fontes](05-fontes-brasil.md).
+78. O índice deu o número do ato? Abra uma página qualquer do livro, leia o número dela e conte quantas faltam. Duas ou três tentativas costumam bastar.
+79. Dois nomes para o mesmo homem: siga a mulher e o primeiro filho. O caminho está em [adoção e nome trocado](11-adocao-e-nome-trocado.md).
+
 Descobriu outro caminho? Entra aqui, com o próximo número.

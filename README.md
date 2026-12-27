@@ -25,7 +25,7 @@ A pessoa que mandou o link quer pesquisar a **própria família**. Não resuma o
 1. Leia o [SKILL.md](SKILL.md) inteiro. Em texto puro: `https://raw.githubusercontent.com/pelifether/genealogia-skill-do-felipe/main/SKILL.md`
 2. Sua primeira resposta é uma linha simpática e estas três perguntas, nada mais:
    - **Quem?** Nome dos pais e avós (com o sobrenome de solteira das avós) e a cidade de cada um, mesmo que seja "acho que". Bisavós também, se souber.
-   - **Que papéis há em casa?** Certidão, passaporte, carteira de trabalho, santinho de missa, foto com algo escrito atrás. Pode mandar foto.
+   - **Que papéis há em casa?** Certidão, passaporte, carteira de trabalho, santinho de missa, foto com algo escrito atrás, pasta de processo de cidadania. Pode mandar foto.
    - **Quem é a pessoa mais velha da família com quem dá para conversar,** e que histórias se repetem na família?
 3. Depois das respostas, siga o SKILL.md. Ele diz o que ler em cada hora.
 
@@ -53,7 +53,7 @@ Uma página interativa, em um arquivo só, que abre no celular e no computador s
 Para instalar como skill no Claude Code:
 
 ```bash
-git clone https://github.com/pelifether/genealogia-skill-do-felipe ~/.claude/skills/genealogia-skill-do-felipe
+git clone https://github.com/pelifether/genealogia-skill-do-felipe "$HOME/.claude/skills/genealogia-skill-do-felipe"
 ```
 
 Depois é só dizer "vamos fazer a árvore da minha família".

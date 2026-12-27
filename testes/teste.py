@@ -2,6 +2,7 @@
 """Testes do montar.py e do exemplo. Rode: python3 testes/teste.py"""
 import copy
 import json
+import os
 import re
 import subprocess
 import sys
@@ -85,6 +86,100 @@ class Vivos(unittest.TestCase):
         montar.proteger(d, True)
         self.assertNotIn("x", [y["id"] for y in d["documentos"]])
         self.assertEqual(d["livro"][-1]["fontes"], [])
+
+
+    def test_diz_onde_sobrou_o_nome(self):
+        d = copy.deepcopy(EXEMPLO)
+        d["livro"][0]["texto"].append("Quem conta é Marina Araçari Montalume.")
+        with self.assertRaises(SystemExit) as e:
+            montar.proteger(d, True)
+        self.assertIn("livro, página '1', texto", str(e.exception))
+
+    def test_primeiro_nome_solto_e_aviso(self):
+        d = copy.deepcopy(EXEMPLO)
+        d["livro"][0]["texto"].append("A neta Marina guardou a carta.")
+        self.assertTrue(any("'Marina'" in a for a in montar.proteger(d, True)))
+
+    def test_nome_dentro_de_outro_nome_nao_barra(self):
+        d = copy.deepcopy(EXEMPLO)
+        next(p for p in d["pessoas"] if p["id"] == "marina")["nome"] = "Luz"  # existe uma Luzia na família
+        montar.proteger(d, True)
+
+    def test_compartilhar_mantem_a_adocao(self):
+        d = com(marina={"criacao": [{"id": "geraldo", "tipo": "adocao", "texto": "x"}]})
+        montar.proteger(d, True)
+        self.assertEqual(next(p for p in d["pessoas"] if p["id"] == "marina")["criacao"], [{"id": "geraldo", "tipo": "adocao"}])
+
+
+class Datas(unittest.TestCase):
+    def test_antes_e_depois_nao_viram_ano_certo(self):
+        d = com(luzia={"nasc": {"ano": 1870, "quando": "antes"}, "morte": {"ano": 1880, "quando": "depois"}})
+        erros, avisos = montar.conferir(d)
+        self.assertEqual(erros, [])
+        self.assertFalse([a for a in avisos if "Luzia" in a])
+
+    def test_morto_antes_de_o_filho_nascer_continua_avisando(self):
+        d = com(luzia={"morte": {"ano": 1860, "quando": "antes"}})
+        self.assertTrue(any("depois da morte" in a for a in montar.conferir(d)[1]))
+
+    def test_quando_errado(self):
+        d = com(luzia={"morte": {"ano": 1880, "quando": "talvez"}})
+        self.assertTrue(any("quando" in e for e in montar.conferir(d)[0]))
+
+    def test_vista_viva_ha_pouco_conta_como_viva(self):
+        self.assertTrue(montar.pode_estar_vivo({"morte": {"ano": 2010, "quando": "depois"}}))
+        self.assertTrue(montar.pode_estar_vivo({"nasc": {"ano": 1880, "quando": "depois"}}))
+        self.assertFalse(montar.pode_estar_vivo({"nasc": {"ano": 1880}, "morte": {"ano": 1925, "quando": "depois"}}))
+        self.assertFalse(montar.pode_estar_vivo({"nasc": {"ano": 1950}, "morte": {"ano": 2010, "quando": "antes"}}))
+
+
+class Criacao(unittest.TestCase):
+    def test_quem_criou_precisa_existir_e_ter_tipo(self):
+        e = montar.conferir(com(luzia={"criacao": [{"id": "ninguem"}]}))[0]
+        self.assertTrue(any("ninguem" in x for x in e))
+        self.assertTrue(any("tipo" in x for x in e))
+
+    def test_criado_pelo_proprio_neto(self):
+        e = montar.conferir(com(luzia={"criacao": [{"id": "damiana", "tipo": "criacao"}]}))[0]
+        self.assertTrue(any("si mesm" in x for x in e))
+
+
+class Ferramentas(unittest.TestCase):
+    def roda(self, script, *args):
+        # sem UTF-8 no ambiente, como num terminal comum do Windows
+        amb = {k: v for k, v in os.environ.items() if k not in ("PYTHONUTF8", "PYTHONIOENCODING")}
+        r = subprocess.run([sys.executable, str(RAIZ / "ferramentas" / script), *map(str, args)], capture_output=True, env=amb)
+        return r.returncode, (r.stdout + r.stderr).decode("utf-8")
+
+    def test_letra_estrangeira_nao_derruba(self):
+        with tempfile.TemporaryDirectory() as t:
+            d = com(damiana={"nome": "Łucja Wójcik", "morte": {"ano": 1800}})
+            f = Path(t) / "familia.json"
+            f.write_text(json.dumps(d), encoding="utf-8")
+            cod, saida = self.roda("montar.py", f, "--so-conferir")
+            self.assertEqual(cod, 0, saida)
+            self.assertIn("Łucja", saida)
+
+    def test_lista_de_nomes_sai_do_familia_json_sem_gente_viva(self):
+        with tempfile.TemporaryDirectory() as t:
+            f = Path(t) / "familia.json"
+            f.write_text(json.dumps(EXEMPLO), encoding="utf-8")
+            cod, saida = self.roda("nomes.py", "montar", f)
+            self.assertEqual(cod, 0, saida)
+            lista = (Path(t) / "nomes.csv").read_text(encoding="utf-8-sig")
+            self.assertIn("Damiana Araçari", lista)
+            self.assertNotIn("Marina", lista)
+
+    def test_diario_em_outra_pasta(self):
+        with tempfile.TemporaryDirectory() as t:
+            self.roda("diario.py", "--pasta", t, "pagina", "Livro 4", "34", "Batismo de Rita", "--link", "https://exemplo.org/34")
+            self.assertIn("https://exemplo.org/34", self.roda("diario.py", "--pasta", t, "ja", "Livro 4")[1])
+
+    def test_nenhum_texto_manda_usar_script_que_nao_existe(self):
+        tem = {f.name for f in RAIZ.rglob("*.py")}
+        for f in [*RAIZ.glob("*.md"), *(RAIZ / "referencias").glob("*.md"), *(RAIZ / "ferramentas").glob("*.py")]:
+            for s in re.findall(r"\b[a-z_]+\.py\b", f.read_text(encoding="utf-8")):
+                self.assertTrue(s in tem or s == "log.py", f"{f.name} cita {s}, que não existe")
 
 
 class Montagem(unittest.TestCase):
