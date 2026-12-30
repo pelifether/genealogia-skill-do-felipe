@@ -13,11 +13,11 @@ São quatro coisas diferentes que todo mundo mistura:
 
 ## Antes: os termos do site
 
-Lidos em 26/12/2026 ([termos](https://www.familysearch.org/en/legal/terms), versão de 01/09/2023): uso pessoal e não comercial; sem autorização por escrito, não se pode usar programa para baixar em lote, raspar ou colher conteúdo; não se republica o conteúdo em outro lugar. O [robots.txt](https://www.familysearch.org/robots.txt) pede que robôs não abram páginas de registro e fichas de pessoa. Os termos não falam de assistente de IA.
+Lidos em 27/12/2026 ([termos](https://www.familysearch.org/en/legal/terms), versão de 01/09/2023): uso pessoal e não comercial; sem autorização por escrito, não se pode usar programa para baixar em lote, raspar ou colher conteúdo; não se republica o conteúdo em outro lugar. O [robots.txt](https://www.familysearch.org/robots.txt) pede que robôs não abram páginas de registro e fichas de pessoa. Os termos não falam de assistente de IA.
 
 Por isso, combine com a pessoa, na primeira conversa, um dos dois jeitos, e anote a escolha:
 
-- **Modo navegador.** Você usa o navegador dela, com a conta dela já aberta. Uma página por vez, no ritmo de uma pessoa, um agente só, sem baixar em massa e sem abas em paralelo. O risco, se houver, é da conta dela.
+- **Modo navegador.** Você usa um navegador no computador dela, com a conta dela já aberta: a extensão Claude no Chrome, o BrowserOS neo ou o do aplicativo. É o que mais avança. Uma página por vez, no ritmo de uma pessoa, um agente só, sem baixar em massa e sem abas em paralelo. O risco, se houver, é da conta dela. Como ligar e como trabalhar: [pesquisar pelo navegador](12-navegador.md).
 - **Modo links.** Você entrega exatamente o que abrir, com nome, ano, livro e grafias. Ela abre, salva a imagem, e você lê.
 
 Nos dois: **a pessoa faz o login**, você nunca pede a senha, nunca resolve código de verificação, e para de vez em qualquer aviso de "muitas requisições" ou bloqueio.
@@ -35,7 +35,8 @@ Nos dois: **a pessoa faz o login**, você nunca pede a senha, nunca resolve cód
 | Busca | Endereço |
 |---|---|
 | Registros | `familysearch.org/pt/search/record/results?q.givenName=NOME&q.surname=SOBRENOME&q.anyPlace=LUGAR` |
-| Texto completo | `familysearch.org/pt/search/full-text` |
+| Texto completo | `familysearch.org/pt/search/full-text/results?q.text="SANTOS DUMONT" +GUARUJÁ` |
+| Catálogo | `familysearch.org/pt/search/catalog`, por lugar ou por número do filme |
 | Imagens | `familysearch.org/pt/records/images/` |
 | Árvore | `familysearch.org/pt/search/tree/results` |
 
@@ -46,7 +47,7 @@ Em Registros também valem `q.fatherGivenName`, `q.fatherSurname`, `q.motherGive
 - **Um filme só.** Buscar pelo número do filme deixa a lista curta, e funciona até quando o rótulo do livro está errado.
 - **Exato no nome mais raro**, nunca no sobrenome comum.
 - **Curinga:** `?` vale uma letra, `*` vale várias. No texto completo não funciona como primeira letra.
-- **Texto completo:** uma frase entre aspas e **uma** palavra com `+`. Com três obrigatórias quase sempre dá erro.
+- **Texto completo, na busca avançada:** uma frase entre aspas e **uma** palavra com `+`. Com três obrigatórias quase sempre dá erro.
 - **Só pelos pais**, sem o nome do filho: acha criança indexada sem sobrenome.
 - **A mulher não veio?** Inverta: o marido como titular, ela como cônjuge.
 - **Avós no nascimento civil** ficam como "outra pessoa citada". Busque dentro do filme do cartório só pelo primeiro nome do avô, com "exato".

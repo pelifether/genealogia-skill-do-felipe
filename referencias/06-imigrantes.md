@@ -35,6 +35,21 @@ Procure também: carteira de estrangeiro, processo de naturalização (SIAN), ha
 | Japão | o **koseki** (registro de família) da cidade de origem, pedido por descendente direto. O nome da província sai do Ashiato ou do cartão de imigração |
 | Líbano e Síria | registro da igreja ou da comunidade, e o nome da aldeia. "Turco" nos papéis antigos quer dizer passaporte do Império Otomano, não Turquia |
 
+### Ler um livro italiano no Antenati
+
+Grátis e sem conta. Você precisa do **comune** e de um ano aproximado. A busca por nome só cobre uma parte: não achar ali não quer dizer nada.
+
+1. **Veja que livros existem**: `https://antenati.cultura.gov.it/search-registry/?localita=COMUNE&lang=it`, com `&anno=1890` para um ano só. O registro civil vale em toda a Itália desde 1866 (Lácio, Vêneto e Friul entraram em 1870 e 1871). No Sul, desde 1809; na Sicília, desde 1820.
+2. **Vá ao índice do ano**, no começo ou no fim do livro. Está por sobrenome e dá o número do ato.
+3. **"S" ao lado do número** quer dizer segunda parte do livro, a dos [atos diversos](https://antenati.cultura.gov.it/tools/the-sources-for-genealogical-research-held-by-state-archives/original-annual-and-ten-year-indices/?lang=en). Ela existe desde 1875 e tem numeração própria. O ato 12 e o ato 12-S são de pessoas diferentes.
+4. **Do número para a página**: abra uma, leia o número do ato e conte quantas faltam.
+5. **A ordem que rende**: nascimento de um filho (diz os pais), casamento dos pais (idade e avós), nascimento de cada um deles. Quem não aparece no ano esperado pode estar no ano vizinho.
+6. **Allegati ou processetti**: os papéis que os noivos entregaram, com certidão de nascimento e consentimento dos pais. Procure pelo ano e pelo número da promessa de casamento.
+
+**Uma página por vez, no leitor do próprio site.** Ele demora, e a primeira foto da tela pode sair em branco: espere e olhe de novo. O site recusa programa que baixa imagem direto. Não contorne.
+
+**Imagem é do arquivo.** Para publicar uma, o portal [manda avisar o arquivo que guarda o livro](https://antenati.cultura.gov.it/the-site/faq/?lang=en). Na página que vai para o grupo, prefira o link e a transcrição.
+
 ## Antes de 1822
 
 Português no Brasil colonial: [Projeto Resgate](https://resgate.bn.gov.br), com papéis do Arquivo Histórico Ultramarino por capitania. A base "Movimentação de Portugueses no Brasil", do [Arquivo Nacional](https://www.gov.br/arquivonacional/pt-br/servicos/bases-de-dados/bases), tem 64 mil registros de 1808 a 1842, com idade, profissão e até descrição física.

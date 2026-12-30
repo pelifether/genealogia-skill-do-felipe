@@ -21,6 +21,7 @@ A maioria das pessoas começa com meia dúzia de nomes pela metade. A entrevista
    - nome inteiro, nome de solteira, apelido, e qualquer nome que mudou;
    - de que cidade era, onde casou, onde morreu, com datas aproximadas;
    - nome dos irmãos;
+   - quem criou, se não foram os pais, e em nome de quem foi registrado;
    - se estiver fluindo: profissão, religião, serviço militar.
 5. **Mudanças.** Quem trocou de país ou de cidade, mais ou menos quando, com quem, e **de que cidade exata**. A cidade importa mais que o país: livro é guardado por cidade e por paróquia.
 6. **Histórias.** O que a família repete? Escreva como história, não como fato. Quase sempre tem um pedaço de verdade dentro.

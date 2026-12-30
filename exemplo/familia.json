@@ -427,6 +427,19 @@
    },
    "conjuges": [
     "firmino"
+   ],
+   "criacao": [
+    {
+     "id": "sabina",
+     "tipo": "registro",
+     "nivel": "pista",
+     "porque": "No registro, Rosa é filha de Sabina. Mas ele só foi feito em 1915, e Sabina teria 56 anos no parto. Pode ser a avó que registrou a neta como filha.",
+     "contra": "A idade de Sabina vem só do óbito, e óbito erra idade.",
+     "falta": "O batismo de Rosa, em Cachoeira, por volta de 1901."
+    }
+   ],
+   "duvidas": [
+    "Se Sabina era a avó, quem era a mãe? Procure as filhas dela que tinham de 15 a 40 anos em 1901."
    ]
   },
   {
@@ -464,6 +477,40 @@
    },
    "conjuges": [
     "joaquim"
+   ],
+   "mae": "generosa",
+   "ligacao_mae": {
+    "nivel": "provado",
+    "porque": "A escritura de adoção diz que a menina é filha de Generosa, já falecida.",
+    "docs": [
+     "escritura-1924"
+    ]
+   },
+   "criacao": [
+    {
+     "id": "ambrosio",
+     "tipo": "adocao",
+     "nivel": "provado",
+     "porque": "Ele a adotou no tabelião, em 1924, e ela passou a usar o sobrenome dele.",
+     "docs": [
+      "escritura-1924"
+     ]
+    }
+   ],
+   "resumo": "Filha de sangue de Generosa e, pela lei, também de Ambrósio Taquaral.",
+   "fatos": [
+    {
+     "ano": 1924,
+     "tipo": "justica",
+     "texto": "É adotada por Ambrósio Taquaral, aos doze anos.",
+     "lugar": "sorocaba",
+     "docs": [
+      "escritura-1924"
+     ]
+    }
+   ],
+   "duvidas": [
+    "Quem era o pai de sangue? A escritura não diz."
    ]
   },
   {
@@ -711,6 +758,57 @@
    }
   },
   {
+   "id": "ambrosio",
+   "nome": "Ambrósio Taquaral",
+   "sexo": "M",
+   "nasc": {
+    "ano": 1868,
+    "aprox": true,
+    "texto": "Nasce em Sorocaba.",
+    "lugar": "sorocaba"
+   },
+   "morte": {
+    "ano": 1944,
+    "texto": "Morre em Sorocaba.",
+    "lugar": "sorocaba"
+   },
+   "resumo": "Seleiro, sem filhos de sangue. Adotou Benedita."
+  },
+  {
+   "id": "generosa",
+   "nome": "Generosa",
+   "sexo": "F",
+   "nasc": {
+    "ano": 1890,
+    "aprox": true,
+    "texto": "Nasce, talvez em Sorocaba."
+   },
+   "morte": {
+    "ano": 1924,
+    "quando": "antes",
+    "texto": "Já era falecida quando a filha foi adotada.",
+    "docs": [
+     "escritura-1924"
+    ]
+   },
+   "resumo": "A escritura não traz sobrenome."
+  },
+  {
+   "id": "sabina",
+   "nome": "Sabina Jenipapeiro",
+   "sexo": "F",
+   "nasc": {
+    "ano": 1845,
+    "aprox": true,
+    "texto": "Nasce, talvez em Cachoeira."
+   },
+   "morte": {
+    "ano": 1921,
+    "texto": "Morre em Cachoeira, com 76 anos, diz o óbito.",
+    "lugar": "cachoeira"
+   }
+  },
+  {
    "id": "olimpia",
    "nome": "Olímpia Sapucaieira",
    "sexo": "F",
@@ -849,6 +947,20 @@
     "carmo"
    ],
    "transcricao": "elle, filho de João Montalume e Assunta Vilaserena; ella, filha de Sebastião Pitomba e Maria do Carmo"
+  },
+  {
+   "id": "escritura-1924",
+   "titulo": "Escritura de adoção de Benedita, 1924",
+   "ano": 1924,
+   "onde": "Livro de notas do tabelião, Sorocaba",
+   "lido": "imagem",
+   "pessoas": [
+    "benedita",
+    "ambrosio",
+    "generosa"
+   ],
+   "transcricao": "que, não tendo filhos, adopta como sua filha a menor Benedicta, de doze annos, filha de Generosa, já fallecida, a qual usará o nome Taquaral",
+   "explicacao": "Pelo Código de 1916, adotar se fazia no tabelião, e só podia quem tinha mais de 50 anos e nenhum filho. O mesmo papel dá a mãe de sangue."
   }
  ],
  "livro": [

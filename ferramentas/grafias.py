@@ -14,6 +14,7 @@ Uso:
 import argparse
 import itertools
 import re
+import sys
 import unicodedata
 
 # (pedaço, trocas). Vale a primeira linha que casar, então o mais longo vem antes.
@@ -128,6 +129,8 @@ def expressao(nome):
 
 
 def main():
+    for s in (sys.stdout, sys.stderr):  # o terminal do Windows não aceita toda letra
+        s.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("nome", nargs="+", help="um ou mais nomes ou sobrenomes")
     ap.add_argument("--duas", action="store_true", help="inclui duas trocas ao mesmo tempo")

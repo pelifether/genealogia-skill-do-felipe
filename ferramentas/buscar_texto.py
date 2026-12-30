@@ -9,8 +9,9 @@ Uso:
   python3 buscar_texto.py livros/*.txt --lista sobrenomes.txt --grafias
   python3 buscar_texto.py livro.txt --regex 'curi[oó].{0,40}jatob'
 
-O texto vem de pdf_texto.py, que separa as páginas. Achou? Abra a imagem da
-página antes de usar: a leitura automática troca letra e data.
+O texto sai do PDF com "pdftotext -layout livro.pdf livro.txt", que separa as
+páginas. Achou? Abra a imagem da página antes de usar: a leitura automática
+troca letra e data.
 """
 import argparse
 import re
@@ -50,6 +51,8 @@ def procurar(texto, padroes, antes=80, depois=130):
 
 
 def main():
+    for s in (sys.stdout, sys.stderr):  # o terminal do Windows não aceita toda letra
+        s.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("arquivos_e_nomes", nargs="+", help="arquivos .txt e nomes a procurar")
     ap.add_argument("--lista", help="arquivo com um nome por linha")
@@ -78,7 +81,7 @@ def main():
         letras = len(re.sub(r"\s", "", texto))
         print(f"\n=== {arquivo}: {len(paginas(texto))} páginas, {letras} letras")
         if letras < 50 * len(paginas(texto)):
-            print("  AVISO: quase sem texto. É foto? Rode pdf_texto.py com --ocr. Zero aqui não diz nada.")
+            print("  AVISO: quase sem texto. É foto? Leia as páginas como imagem. Zero aqui não diz nada.")
         for termo, lista in procurar(texto, padroes).items():
             print(f"  {termo}: {len(lista)}")
             for numero, trecho in lista[: args.max]:
